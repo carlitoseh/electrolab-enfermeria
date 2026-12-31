@@ -1,0 +1,28 @@
+# ElectroLab Enfermería
+
+Aplicación web educativa interactiva de alto nivel para estudiantes de Enfermería centrada en el dominio de la electrocardiografía clínica, la colocación de electrodos y parches, la fisiopatología cardíaca 3D y la actuación en urgencias basada en las guías europeas vigentes (**ERC**).
+
+## Stack Tecnológico
+- **Frontend:** React 18 + Vite + TypeScript + Tailwind CSS v4 + Lucide React
+- **Motor ECG (60 FPS):** HTML5 Canvas (`src/engine/ecgEngine.ts` + `src/components/ecg/ECGCanvas.tsx`) con barrido continuo tipo monitor hospitalario, modo papel milimetrado estándar (25/50 mm/s, 10 mm/mV) y compás/caliper digital arrastrable.
+- **Motor 3D (WebGL):** Three.js + `@react-three/fiber` + `@react-three/drei` con soporte de `ClippingPlanes` para disección interactiva en tiempo real.
+
+## Módulos Integrados
+1. **Módulo 1 — Sistemática de Lectura del ECG (`src/modules/module1/SystematicReadingModule.tsx`):** 7 pasos clínicos sincronizados sobre el trazado con calculadoras de FC (300/1500/6 s), eje eléctrico DI–aVF, QTc (Bazett) y compás digital arrastrable.
+2. **Módulo 2 — Colocación de Electrodos y Parches (`src/modules/module2/ElectrodePlacementModule.tsx`):** Torso anatómico interactivo con referencias óseas (Ángulo de Louis, 4.º y 5.º EIC, líneas LMC/LAA/LAM), práctica de 12 derivaciones (código IEC europeo) y parches de desfibrilación/marcapasos (Anterolateral y Anteroposterior) con validación inmediata y alertas de errores clínicos.
+3. **Módulo 3 — Simulador Clínico de Ritmos (`src/modules/module3/RhythmSimulatorModule.tsx` + `src/data/rhythmsDatabase.ts`):** 58 escenarios clínicos completos (desfibrilables, no desfibrilables, sinusales/bradiarritmias, taquiarritmias supraventriculares, bloqueos AV/rama, ventriculares/marcapasos e isquemia/electrolitos) con Modo Estudio y Modo Evaluación (Quiz Clínico ERC de 3 decisiones).
+4. **Módulo 4 — Laboratorio Anatómico 3D (`src/modules/module4/AnatomyLab3DModule.tsx` + `HeartMesh.tsx`):** Corazón 3D 360° modular (listo para sustitución futura por `.glb`), plano de corte en tiempo real, 4 vistas rápidas (Completo, 4 cámaras, Válvulas, Rayos X), sistema de conducción eléctrico animado sincronizado con ECG inferior, 4 válvulas clicables y 6 patologías simuladas.
+
+## Ejecución Local
+> **Nota sobre Google Drive Streaming en Windows:** `npm install` extrae miles de archivos pequeños que el sistema de archivos virtual de Google Drive Streaming no maneja de forma óptima. Para desarrollo local con `npm run dev`, se recomienda copiar la carpeta del proyecto a una ruta local NTFS (por ejemplo `C:\Proyectos\electrolab-enfermeria`) o servir directamente la carpeta ya compilada `dist/`.
+
+```bash
+npm install
+npm run dev
+```
+
+Compilación de producción:
+```bash
+npm run build
+npm run preview
+```
