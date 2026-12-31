@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   Play,
   Pause,
@@ -27,6 +26,7 @@ import { GROUP_COLOR, Structure, STRUCTURES } from './atlas/structures';
 import { ELECTRIC, LONG_AXIS } from './atlas/heartAtlas';
 import { applyHeartState } from './atlas/tissue';
 import { PATHOLOGY_3D_CONFIGS, VALVES_INFO, Pathology3DConfig, Pathology3DId, ViewPreset3D, ValveId } from './types3d';
+import { SceneBoundary, StudioLight } from '../../components/three/Studio';
 import { ECGCanvas } from '../../components/ecg/ECGCanvas';
 import { getHeartState, HeartState } from '../../engine/ecgEngine';
 
@@ -102,28 +102,6 @@ const CameraRig: React.FC<{ viewPreset: ViewPreset3D; resetCounter: number }> = 
   );
 };
 
-/** Iluminación de estudio generada en local (sin descargar ningún HDR). */
-const StudioLight: React.FC = () => {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = env.texture;
-    return () => {
-      scene.environment = null;
-      env.dispose();
-      pmrem.dispose();
-    };
-  }, [gl, scene]);
-  return (
-    <>
-      <directionalLight position={[2.5, 4, 5]} intensity={1.35} color="#fff4e8" />
-      <directionalLight position={[-4, 1.5, -4]} intensity={0.9} color="#a9c8ff" />
-      <directionalLight position={[-3, -1, 3]} intensity={0.3} color="#ffd9d2" />
-    </>
-  );
-};
-
 interface SceneProps {
   simTimeRef: React.MutableRefObject<number>;
   pathology: Pathology3DConfig;
@@ -168,21 +146,6 @@ const Scene: React.FC<SceneProps> = React.memo(
     );
   }
 );
-
-class SceneBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return (
-      <div className="flex h-full items-center justify-center p-6 text-center text-sm text-slate-300">
-        No se ha podido cargar el modelo 3D. Comprueba la conexión y que el navegador tenga WebGL activado, y recarga la página.
-      </div>
-    );
-  }
-}
 
 function describeStage(s: HeartState, id: Pathology3DId): { label: string; color: string } {
   if (s.ventricularFibrillation) return { label: 'Actividad ventricular caótica, sin gasto cardíaco', color: '#fb7185' };
