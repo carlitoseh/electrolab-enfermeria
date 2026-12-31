@@ -1,7 +1,14 @@
-# Atribución del Modelo Anatómico 3D (.glb)
+# Atribución del modelo 3D
 
-- **Archivo:** `anatomical-heart.glb`
-- **Origen:** NIH Human Reference Atlas (HuBMAP) — Visible Human Project (`3d-vh-m-heart.glb`), publicado también en el portal oficial NIH 3D (`3d.nih.gov`).
-- **URL oficial de descarga:** `https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb`
-- **Licencia:** Creative Commons Attribution 4.0 International (**CC BY 4.0**).
-- **Estructuras anatómicas incluidas en la malla:** Aurícula derecha, Aurícula izquierda, Ventrículo derecho, Ventrículo izquierdo, Tabique interventricular, 5 músculos papilares y las 4 válvulas cardíacas internas (Tricúspide, Pulmonar, Mitral y Aórtica).
+**Archivo:** `heart-atlas.glb`
+
+> BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+
+- **Origen:** BodyParts3D 4.0, <https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html>
+- **Licencia:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Cambios respecto al original
+
+Generado con `tools/build_heart.py`. Se han seleccionado las piezas cardíacas, se han unido, centrado y escalado, se han suavizado los vasos, se ha acortado la vena cava inferior y se han añadido colores por región, el desplazamiento de apertura de las valvas y el tiempo de activación de cada vértice.
+
+**El sistema de conducción no forma parte de BodyParts3D.** Es una reconstrucción didáctica propia: caminos calculados sobre la superficie de las cavidades a partir de referencias anatómicas. Los tiempos de activación y el territorio isquémico también son aproximaciones docentes, no datos clínicos.

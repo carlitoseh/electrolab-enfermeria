@@ -660,3 +660,80 @@ export function getCardiacCyclePhase(tSec: number, bpm: number): CardiacCyclePha
     atrialContraction,
   };
 }
+
+/**
+ * Estado eléctrico y mecánico del corazón en el instante `tSec`, derivado de los MISMOS latidos
+ * que dibuja `sampleECG`. Así el modelo 3D y el trazado no pueden desincronizarse, tampoco con
+ * R-R irregular (FA) ni con aurículas y ventrículos disociados (BAV 3.º).
+ */
+export interface HeartState {
+  /** Segundos desde el inicio de la última onda P (Infinity si no hay). */
+  atrialAge: number;
+  /** Segundos desde el inicio del último QRS (Infinity si no hay). */
+  ventAge: number;
+  qrsSec: number;
+  /** El QRS nace en un foco ventricular y no baja por el sistema His-Purkinje. */
+  ventricularOrigin: boolean;
+  /** El impulso está retenido en el nodo AV (segmento PR). */
+  avHold: boolean;
+  atrialFibrillation: boolean;
+  ventricularFibrillation: boolean;
+  atrialContraction: number;
+  ventricularContraction: number;
+  stage: 'p' | 'pr' | 'qrs' | 'st_t' | 'diastole';
+}
+
+export const P_WAVE_SEC = 0.1;
+
+export function getHeartState(tSec: number, params: ECGParams): HeartState {
+  const t = Math.max(0, tSec);
+  const qrsSec = (params.qrsMs ?? 88) / 1000;
+  const state: HeartState = {
+    atrialAge: Infinity,
+    ventAge: Infinity,
+    qrsSec,
+    ventricularOrigin: false,
+    avHold: false,
+    atrialFibrillation: params.mode === 'afib',
+    ventricularFibrillation: params.mode === 'vf_coarse' || params.mode === 'vf_fine',
+    atrialContraction: 0,
+    ventricularContraction: 0,
+    stage: 'diastole',
+  };
+  if (state.ventricularFibrillation) return state;
+
+  const bump = (age: number, mu: number, sigma: number) => Math.exp(-(((age - mu) / sigma) ** 2));
+  const { beats, atrialP } = getOrBuildSchedule(params, t + 1.5);
+
+  for (const b of beats) {
+    const vAge = t - b.t;
+    if (vAge > 2.5) continue;
+    if (vAge < -0.6) break;
+    if (!b.pAbsent && b.pAmp !== 0) {
+      const aAge = vAge + b.prMs / 1000;
+      if (aAge >= 0) {
+        state.atrialAge = aAge;
+        state.avHold = aAge >= P_WAVE_SEC && vAge < 0;
+      }
+      state.atrialContraction = Math.max(state.atrialContraction, bump(aAge, 0.13, 0.055));
+    }
+    if (vAge >= 0) {
+      state.ventAge = vAge;
+      state.ventricularOrigin = b.type === 'escape' || b.type === 'pvc';
+    }
+    state.ventricularContraction = Math.max(state.ventricularContraction, bump(vAge, 0.2, 0.09));
+  }
+
+  for (const p of atrialP) {
+    const aAge = t - (p.t - 0.045);
+    if (aAge < -0.3) break;
+    if (aAge >= 0) state.atrialAge = aAge;
+    state.atrialContraction = Math.max(state.atrialContraction, bump(aAge, 0.13, 0.055));
+  }
+
+  if (state.ventAge < qrsSec) state.stage = 'qrs';
+  else if (state.atrialAge < P_WAVE_SEC) state.stage = 'p';
+  else if (state.avHold) state.stage = 'pr';
+  else if (state.ventAge < 0.36) state.stage = 'st_t';
+  return state;
+}

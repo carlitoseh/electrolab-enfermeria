@@ -8,11 +8,9 @@ export type Pathology3DId =
   | 'ischemia'
   | 'aortic_stenosis';
 
-export type ViewPreset3D = 'full' | 'four_chambers' | 'valves' | 'xray';
+export type ViewPreset3D = 'full' | 'posterior' | 'four_chambers' | 'valves' | 'xray';
 
 export type ValveId = 'tricuspid' | 'pulmonary' | 'mitral' | 'aortic';
-
-export type HeartModelSource = 'glb' | 'procedural';
 
 export interface Pathology3DConfig {
   id: Pathology3DId;
@@ -30,7 +28,6 @@ export interface Pathology3DConfig {
 export interface ValveInfo {
   id: ValveId;
   name: string;
-  glbMeshName: string;
   type: 'Auriculoventricular (AV)' | 'Semilunar (Sigmoidea)';
   leaflets: string;
   location: string;
@@ -38,17 +35,9 @@ export interface ValveInfo {
   systoleState: string;
   diastoleState: string;
   nursingPearl: string;
-  /** Position aligned to the real NIH Visible Human GLB model (centered & scaled ×24) */
-  glbPosition: [number, number, number];
-  /** Position aligned to the procedural schematic heart fallback */
-  position: [number, number, number];
-  rotation: [number, number, number];
   color: string;
 }
 
-export const NIH_GLB_MODEL_URL = '/models/anatomical-heart.glb';
-export const NIH_GLB_CENTER: [number, number, number] = [0.01872734, 0.47608878, 0.0375809];
-export const NIH_GLB_SCALE = 24;
 
 export const PATHOLOGY_3D_CONFIGS: Pathology3DConfig[] = [
   {
@@ -60,7 +49,7 @@ export const PATHOLOGY_3D_CONFIGS: Pathology3DConfig[] = [
     summary:
       'Conducción fisiológica ordenada desde el Nodo SA → Haces internodales → retraso en Nodo AV → Haz de His → Ramas y Red de Purkinje.',
     conductionBehavior:
-      'El impulso nace a 72 lpm en el Nodo SA (Onda P), hace una pausa fisiológica de ~160 ms en el Nodo AV (Segmento PR) y despolariza ambos ventrículos de forma simultánea (< 100 ms, QRS estrecho).',
+      'El impulso nace a 72 lpm en el Nodo SA (Onda P), se frena en el Nodo AV (segmento PR; intervalo PR total de 160 ms) y despolariza ambos ventrículos de forma simultánea (< 100 ms, QRS estrecho).',
     mechanicalEffect:
       'Contracción auricular previa ("patada auricular" = 20% del llenado ventricular) seguida de sístole ventricular enérgica y coordinada con apertura limpia de válvulas semilunares.',
     ecgCorrelation:
@@ -170,7 +159,6 @@ export const VALVES_INFO: ValveInfo[] = [
   {
     id: 'tricuspid',
     name: 'Válvula Tricúspide',
-    glbMeshName: 'VH_M_tricuspid_valve',
     type: 'Auriculoventricular (AV)',
     leaflets: '3 valvas (anterior, posterior y septal) ancladas por cuerdas tendinosas',
     location: 'Entre Aurícula Derecha (AD) y Ventrículo Derecho (VD)',
@@ -179,15 +167,11 @@ export const VALVES_INFO: ValveInfo[] = [
     diastoleState: 'ABIERTA (permite llenado pasivo y patada auricular hacia VD)',
     nursingPearl:
       'Su insuficiencia severa produce ingurgitación yugular pulsátil, hepatomegalia y edemas periféricos.',
-    glbPosition: [-0.58, -0.39, 0.19],
-    position: [-0.46, 0.16, 0.18],
-    rotation: [0.35, 0.15, -0.22],
     color: '#38bdf8',
   },
   {
     id: 'pulmonary',
     name: 'Válvula Pulmonar',
-    glbMeshName: 'VH_M_pulmonary_valve',
     type: 'Semilunar (Sigmoidea)',
     leaflets: '3 cúspides semilunares en nido de golondrina',
     location: 'Tracto de salida del Ventrículo Derecho hacia la Arteria Pulmonar',
@@ -196,15 +180,11 @@ export const VALVES_INFO: ValveInfo[] = [
     diastoleState: 'CERRADA (genera componente P2 del 2.º ruido R2)',
     nursingPearl:
       'El desdoblamiento fisiológico de R2 en inspiración se debe al ligero retraso del cierre pulmonar.',
-    glbPosition: [-0.04, 0.78, 0.11],
-    position: [-0.14, 0.62, 0.42],
-    rotation: [-0.45, 0.1, 0.25],
     color: '#818cf8',
   },
   {
     id: 'mitral',
     name: 'Válvula Mitral (Bicúspide)',
-    glbMeshName: 'VH_M_mitral_valve',
     type: 'Auriculoventricular (AV)',
     leaflets: '2 valvas (anterior mayor y posterior) con músculos papilares',
     location: 'Entre Aurícula Izquierda (AI) y Ventrículo Izquierdo (VI)',
@@ -213,15 +193,11 @@ export const VALVES_INFO: ValveInfo[] = [
     diastoleState: 'ABIERTA (llenado del ventrículo izquierdo)',
     nursingPearl:
       'La estenosis mitral dilata la AI y es una causa clásica de Fibrilación Auricular y edema pulmonar.',
-    glbPosition: [0.09, 0.02, -0.62],
-    position: [0.46, 0.2, -0.06],
-    rotation: [0.38, -0.2, 0.26],
     color: '#f472b6',
   },
   {
     id: 'aortic',
     name: 'Válvula Aórtica',
-    glbMeshName: 'VH_M_aortic_valve',
     type: 'Semilunar (Sigmoidea)',
     leaflets: '3 cúspides semilunares (coronaria derecha, izquierda y no coronaria)',
     location: 'Tracto de salida del Ventrículo Izquierdo hacia la Aorta ascendente',
@@ -230,9 +206,6 @@ export const VALVES_INFO: ValveInfo[] = [
     diastoleState: 'CERRADA (componente A2 de R2; en diástole se llenan las arterias coronarias)',
     nursingPearl:
       'En estenosis aórtica severa vigilar tríada clínica de alarma: angina, síncope de esfuerzo y disnea (evitar vasodilatadores bruscos).',
-    glbPosition: [-0.29, 0.56, -0.21],
-    position: [0.1, 0.56, 0.08],
-    rotation: [-0.25, -0.1, -0.15],
     color: '#fbbf24',
   },
 ];

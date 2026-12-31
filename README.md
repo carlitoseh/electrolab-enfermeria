@@ -11,7 +11,21 @@ Aplicación web educativa interactiva de alto nivel para estudiantes de Enfermer
 1. **Módulo 1 — Sistemática de Lectura del ECG (`src/modules/module1/SystematicReadingModule.tsx`):** 7 pasos clínicos sincronizados sobre el trazado con calculadoras de FC (300/1500/6 s), eje eléctrico DI–aVF, QTc (Bazett) y compás digital arrastrable.
 2. **Módulo 2 — Colocación de Electrodos y Parches (`src/modules/module2/ElectrodePlacementModule.tsx`):** Torso anatómico interactivo con referencias óseas (Ángulo de Louis, 4.º y 5.º EIC, líneas LMC/LAA/LAM), práctica de 12 derivaciones (código IEC europeo) y parches de desfibrilación/marcapasos (Anterolateral y Anteroposterior) con validación inmediata y alertas de errores clínicos.
 3. **Módulo 3 — Simulador Clínico de Ritmos (`src/modules/module3/RhythmSimulatorModule.tsx` + `src/data/rhythmsDatabase.ts`):** 58 escenarios clínicos completos (desfibrilables, no desfibrilables, sinusales/bradiarritmias, taquiarritmias supraventriculares, bloqueos AV/rama, ventriculares/marcapasos e isquemia/electrolitos) con Modo Estudio y Modo Evaluación (Quiz Clínico ERC de 3 decisiones).
-4. **Módulo 4 — Laboratorio Anatómico 3D (`src/modules/module4/AnatomyLab3DModule.tsx` + `HeartMesh.tsx`):** Corazón 3D 360° modular (listo para sustitución futura por `.glb`), plano de corte en tiempo real, 4 vistas rápidas (Completo, 4 cámaras, Válvulas, Rayos X), sistema de conducción eléctrico animado sincronizado con ECG inferior, 4 válvulas clicables y 6 patologías simuladas.
+4. **Módulo 4 — Laboratorio 3D (`src/modules/module4/`):** corazón anatómico de BodyParts3D con cámaras, septo, valvas, papilares, coronarias y grandes vasos por separado. Cinco vistas (cuatro cámaras, conducción, anterior, posterior y válvulas), corte ajustable, onda de despolarización sobre el miocardio sincronizada latido a latido con el ECG, fichas de cada estructura con su correlación electrocardiográfica y 6 patologías.
+
+## Modelo 3D
+BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Detalles y cambios en [`public/models/ATTRIBUTION.md`](public/models/ATTRIBUTION.md). El sistema de conducción es una reconstrucción didáctica.
+
+Para regenerar el modelo hacen falta los `.obj` de BodyParts3D 4.0 sueltos en una carpeta, además de `numpy` y `scipy`:
+```bash
+python tools/build_heart.py <carpeta-obj>
+```
+
+## Publicación
+`.github/workflows/deploy.yml` compila y publica en GitHub Pages con cada `push` a `main`.
+
+## Aviso
+Material docente. No es un producto sanitario ni sustituye los protocolos de tu centro.
 
 ## Ejecución Local
 > **Nota sobre Google Drive Streaming en Windows:** `npm install` extrae miles de archivos pequeños que el sistema de archivos virtual de Google Drive Streaming no maneja de forma óptima. Para desarrollo local con `npm run dev`, se recomienda copiar la carpeta del proyecto a una ruta local NTFS (por ejemplo `C:\Proyectos\electrolab-enfermeria`) o servir directamente la carpeta ya compilada `dist/`.

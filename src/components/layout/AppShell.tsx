@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Activity,
   BookOpen,
@@ -44,7 +44,7 @@ const NAV_ITEMS: {
     id: 'simulator',
     badge: 'M3',
     title: 'Simulador Clínico',
-    subtitle: '52 ritmos + Quiz ERC',
+    subtitle: '58 ritmos + Quiz ERC',
     icon: HeartPulse,
   },
   {
@@ -63,6 +63,15 @@ export const AppShell: React.FC<AppShellProps> = ({
   onToggleTheme,
   children,
 }) => {
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+
+  // En móvil, mantiene a la vista la pestaña del módulo abierto
+  useEffect(() => {
+    const nav = mobileNavRef.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && tab) nav.scrollTo({ left: tab.offsetLeft - nav.offsetLeft - 16, behavior: 'smooth' });
+  }, [activeModule]);
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
       {/* Top Clinical Navigation Bar */}
@@ -100,6 +109,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectModule(item.id)}
+                  aria-current={active ? 'page' : undefined}
                     className={`flex items-center gap-2.5 rounded-lg px-3.5 py-2 text-left transition-all ${
                       active
                         ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm ring-1 ring-slate-200 dark:ring-emerald-500/30'
@@ -140,7 +150,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
 
           {/* Mobile / Tablet Module Selector */}
-          <div className="flex lg:hidden gap-1.5 overflow-x-auto pb-2.5 pt-1">
+          <div ref={mobileNavRef} className="flex lg:hidden gap-1.5 overflow-x-auto pb-2.5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeModule === item.id;
@@ -149,6 +159,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectModule(item.id)}
+                  aria-current={active ? 'page' : undefined}
                   className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                     active
                       ? 'bg-emerald-600 text-white shadow-sm'
