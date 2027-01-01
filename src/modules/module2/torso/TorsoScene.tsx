@@ -343,10 +343,12 @@ const Rig: React.FC<{ view: TorsoView; tick: number; controlsRef: React.RefObjec
 /** Permite soltar sobre la piel los elementos arrastrados desde la bandeja. */
 export type PickAt = (clientX: number, clientY: number) => SurfacePoint | null;
 
-const Torso: React.FC<TorsoSceneProps & { pickRef: React.MutableRefObject<PickAt | null>; labels: AnchorItem[]; labelElements: LabelElements }> = (props) => {
+const Torso: React.FC<TorsoSceneProps & { pickRef: React.MutableRefObject<PickAt | null>; labels: AnchorItem[]; labelElements: LabelElements; onReady: () => void }> = (props) => {
   const { mode, items, placed, selectedId, showHints, showLandmarks, showHeart, showDevice, view, viewTick, onPlace, onSelect, pickRef, labels, labelElements } = props;
   const { nodes } = useGLTF(TORSO_MODEL_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const { camera, gl } = useThree();
+  const { onReady } = props;
+  useEffect(onReady, [onReady]);
   const [skin, setSkin] = useState<THREE.Mesh | null>(null);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const [drag, setDrag] = useState<{ id: string; at: SurfacePoint } | null>(null);
@@ -512,6 +514,8 @@ const Torso: React.FC<TorsoSceneProps & { pickRef: React.MutableRefObject<PickAt
 export const TorsoScene: React.FC<TorsoSceneProps> = (props) => {
   const pickRef = useRef<PickAt | null>(null);
   const [labelElements] = useState(createLabelElements);
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
   const labels = useMemo<AnchorItem[]>(
     () =>
       LANDMARKS.filter((l) => (l.ap ? props.showDevice : props.showLandmarks && (!l.zone || l.zone.includes(zoneOf(props.mode))))).map((l) => ({ ...l, position: POINTS[l.id].p })),
@@ -533,10 +537,17 @@ export const TorsoScene: React.FC<TorsoSceneProps> = (props) => {
       <SceneBoundary>
         <Canvas camera={{ position: [0, 0.2, 13], fov: FOV }} gl={{ antialias: true, alpha: true, toneMappingExposure: 0.78 }} dpr={[1, 2]}>
           <React.Suspense fallback={null}>
-            <Torso {...props} pickRef={pickRef} labels={labels} labelElements={labelElements} />
+            <Torso {...props} pickRef={pickRef} labels={labels} labelElements={labelElements} onReady={onReady} />
           </React.Suspense>
         </Canvas>
-        <LabelOverlay items={labels} elements={labelElements} activeId={null} />
+        {ready ? (
+          <LabelOverlay items={labels} elements={labelElements} activeId={null} />
+        ) : (
+          <div role="status" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-slate-300">
+            <span className="h-7 w-7 animate-spin rounded-full border-2 border-slate-600 border-t-emerald-400" />
+            Cargando el torso 3D…
+          </div>
+        )}
       </SceneBoundary>
     </div>
   );
