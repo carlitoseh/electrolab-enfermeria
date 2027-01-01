@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { DEVICE_CLEARANCE, DEVICE_RADIUS, POINTS, SurfacePoint } from './torso/torsoAtlas';
 
-export type PracticeMode = 'ecg12' | 'pads_al' | 'pads_ap';
-export type TorsoView = 'front' | 'chest' | 'side' | 'back';
+export type PracticeMode = 'ecg12' | 'right' | 'posterior' | 'pads_al' | 'pads_ap';
+export type TorsoView = 'front' | 'chest' | 'side' | 'back' | 'chestR' | 'sideR' | 'backL';
 
 export interface TargetItem {
   id: string;
@@ -123,6 +123,79 @@ const ECG12_ITEMS: TargetItem[] = [
   },
 ];
 
+/** Derivaciones derechas: se mueven los cables de V3 a V6 al hemitórax derecho. */
+const RIGHT_ITEMS: TargetItem[] = [
+  {
+    id: 'V4R',
+    label: 'V4R — 5.º EIC derecho, línea medioclavicular',
+    shortLabel: 'V4R',
+    color: '#92400e',
+    view: 'chestR',
+    toleranceCm: 1.6,
+    anatomicalDesc: '5.º espacio intercostal derecho, sobre la línea medioclavicular derecha: el espejo de V4. Es la derivación derecha más útil para detectar el infarto de ventrículo derecho.',
+  },
+  {
+    id: 'V3R',
+    label: 'V3R — Punto medio entre V1 y V4R',
+    shortLabel: 'V3R',
+    color: '#16a34a',
+    view: 'chestR',
+    toleranceCm: 1.4,
+    anatomicalDesc: 'A mitad de camino entre V1 y V4R. Por eso se coloca después de V4R.',
+  },
+  {
+    id: 'V5R',
+    label: 'V5R — Nivel de V4R, línea axilar anterior',
+    shortLabel: 'V5R',
+    color: '#111827',
+    borderColor: '#cbd5e1',
+    view: 'sideR',
+    toleranceCm: 1.8,
+    anatomicalDesc: 'Mismo plano horizontal que V4R, sobre la línea axilar anterior derecha.',
+  },
+  {
+    id: 'V6R',
+    label: 'V6R — Nivel de V4R, línea axilar media',
+    shortLabel: 'V6R',
+    color: '#9333ea',
+    view: 'sideR',
+    toleranceCm: 1.8,
+    anatomicalDesc: 'Mismo plano horizontal que V4R y V5R, sobre la línea axilar media derecha.',
+  },
+];
+
+/** Derivaciones posteriores: se mueven los cables de V4, V5 y V6 a la espalda. */
+const POSTERIOR_ITEMS: TargetItem[] = [
+  {
+    id: 'V7',
+    label: 'V7 — Nivel de V6, línea axilar posterior',
+    shortLabel: 'V7',
+    color: '#92400e',
+    view: 'backL',
+    toleranceCm: 1.8,
+    anatomicalDesc: 'Mismo plano horizontal que V6, sobre la línea axilar posterior izquierda.',
+  },
+  {
+    id: 'V8',
+    label: 'V8 — Nivel de V6, punta de la escápula',
+    shortLabel: 'V8',
+    color: '#111827',
+    borderColor: '#cbd5e1',
+    view: 'backL',
+    toleranceCm: 1.8,
+    anatomicalDesc: 'Mismo plano horizontal que V6, sobre la línea medioescapular izquierda, justo por debajo de la punta de la escápula.',
+  },
+  {
+    id: 'V9',
+    label: 'V9 — Nivel de V6, borde izquierdo de la columna',
+    shortLabel: 'V9',
+    color: '#9333ea',
+    view: 'backL',
+    toleranceCm: 1.6,
+    anatomicalDesc: 'Mismo plano horizontal que V6, V7 y V8, en la línea paravertebral izquierda. No lo pongas sobre las apófisis espinosas.',
+  },
+];
+
 const PADS_AL_ITEMS: TargetItem[] = [
   {
     id: 'PAD_STERNAL',
@@ -171,8 +244,16 @@ const PADS_AP_ITEMS: TargetItem[] = [
 
 export const ITEMS: Record<PracticeMode, TargetItem[]> = {
   ecg12: ECG12_ITEMS,
+  right: RIGHT_ITEMS,
+  posterior: POSTERIOR_ITEMS,
   pads_al: PADS_AL_ITEMS,
   pads_ap: PADS_AP_ITEMS,
+};
+
+/** Electrodos ya puestos del ECG de 12 derivaciones que sirven de referencia en cada modo. */
+export const REFERENCES: Partial<Record<PracticeMode, TargetItem[]>> = {
+  right: ECG12_ITEMS.filter((i) => i.id === 'V1' || i.id === 'V2'),
+  posterior: ECG12_ITEMS.filter((i) => i.id === 'V6'),
 };
 
 const cm = (a: THREE.Vector3, b: THREE.Vector3) => a.distanceTo(b) * 10;
@@ -202,8 +283,15 @@ export function evaluatePlacement(item: TargetItem, { p, n }: SurfacePoint): { i
   const target = POINTS[item.id];
   const near = (id: string, r: number) => cm(p, POINTS[id].p) < r;
 
+  const isRight = RIGHT_ITEMS.includes(item);
+  const isPosterior = POSTERIOR_ITEMS.includes(item);
+
+  if (isRight && p.x > 0.15) return wrong(`${item.shortLabel} va en el hemitórax DERECHO del paciente. Aquí estarías repitiendo una precordial izquierda.`);
+  if (isPosterior && p.x < -0.1) return wrong(`${item.shortLabel} va en la espalda, en el lado IZQUIERDO del paciente: el corazón queda a la izquierda de la columna.`);
+  if (isPosterior && n.z > 0.5) return wrong(`${item.shortLabel} va en la espalda. Gira el torso a la vista posterior.`);
+  if (item.id === 'V9' && Math.abs(p.x) < 0.14) return wrong('Estás sobre la columna. V9 va justo a su izquierda, en la línea paravertebral.');
   if (item.view === 'back' && n.z > 0.2) return wrong(`El ${item.label} va en la espalda. Gira el torso a la vista posterior.`);
-  if (item.view !== 'back' && n.z < -0.75) return wrong(`${item.label}: no va en la espalda. Gira el torso a la vista ${item.view === 'side' ? 'lateral' : 'anterior'}.`);
+  if (!isPosterior && item.view !== 'back' && n.z < -0.75) return wrong(`${item.label}: no va en la espalda. Gira el torso a la vista ${item.view.startsWith('side') ? 'lateral' : 'anterior'}.`);
 
   if (item.id === 'PAD_ANT' && item.pad && padToDeviceCm(p, item.pad) < DEVICE_CLEARANCE * 10 - 0.5) {
     return wrong('¡PELIGRO CLÍNICO! El parche queda demasiado cerca del generador del marcapasos/DAI. Las guías ERC piden al menos 8 cm de separación.');
@@ -223,6 +311,8 @@ export function evaluatePlacement(item: TargetItem, { p, n }: SurfacePoint): { i
 
   const dist = cm(p, target.p);
   if (dist <= item.toleranceCm) return { isCorrect: true, feedback: item.anatomicalDesc };
+  const taken = [...RIGHT_ITEMS, ...POSTERIOR_ITEMS].find((o) => o.id !== item.id && (isRight || isPosterior) && near(o.id, 1.3));
+  if (taken) return wrong(`Ese es el punto de ${taken.shortLabel}, no el de ${item.shortLabel}. Referencia: ${item.anatomicalDesc}`);
   const dir = directionHint(target, p);
   return wrong(`Estás a unos ${Math.max(1, Math.round(dist))} cm. Muévelo ${dir || 'ligeramente'}. Referencia: ${item.anatomicalDesc}`);
 }

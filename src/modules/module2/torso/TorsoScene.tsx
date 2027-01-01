@@ -5,7 +5,7 @@ import { Bvh, Line, OrbitControls, useGLTF } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { AnchorItem, createLabelElements, LabelElements, LabelOverlay, LabelProjector } from '../../../components/three/AnchorLabels';
 import { SceneBoundary, StudioLight } from '../../../components/three/Studio';
-import { PlacedState, TargetItem, TorsoView } from '../placement';
+import { PlacedState, PracticeMode, REFERENCES, TargetItem, TorsoView } from '../placement';
 import { DEVICE_CLEARANCE, DEVICE_RADIUS, LANDMARK_COLOR, LINES, POINTS, SurfacePoint, TORSO_MODEL_URL } from './torsoAtlas';
 
 const FOV = 28;
@@ -14,18 +14,34 @@ const VIEWS: Record<TorsoView, { theta: number; phi: number; y: number; x: numbe
   front: { theta: 0, phi: 88, x: 0, y: -0.2, half: [2.95, 2.5] },
   chest: { theta: 26, phi: 84, x: 0.35, y: 0.15, half: [1.75, 1.75] },
   side: { theta: 78, phi: 86, x: 0.3, y: 0.05, half: [2.1, 1.7] },
+  chestR: { theta: -26, phi: 84, x: -0.35, y: 0.15, half: [1.75, 1.75] },
+  sideR: { theta: -78, phi: 86, x: -0.3, y: 0.05, half: [2.1, 1.7] },
+  backL: { theta: 142, phi: 86, x: 0.35, y: 0, half: [1.95, 1.85] },
   back: { theta: 180, phi: 88, x: 0, y: -0.2, half: [2.95, 2.5] },
 };
 
-const LANDMARKS: { id: string; label: string; short: string; color: string; ap?: boolean }[] = [
+type Zone = 'left' | 'right' | 'posterior';
+const zoneOf = (mode: PracticeMode): Zone => (mode === 'right' || mode === 'posterior' ? mode : 'left');
+
+/** `zone` limita la referencia a las prácticas en las que aporta algo. */
+const LANDMARKS: { id: string; label: string; short: string; color: string; ap?: boolean; zone?: Zone[] }[] = [
   { id: 'louis', label: 'Ángulo de Louis', short: 'Louis', color: LANDMARK_COLOR.bone },
   { id: 'clavicle', label: 'Clavícula', short: 'Clavíc.', color: LANDMARK_COLOR.bone },
   { id: 'rib2', label: '2.ª costilla', short: '2.ª cost.', color: LANDMARK_COLOR.bone },
-  { id: 'eic4', label: '4.º espacio intercostal', short: '4.º EIC', color: LANDMARK_COLOR.space4 },
-  { id: 'eic5', label: '5.º espacio intercostal', short: '5.º EIC', color: LANDMARK_COLOR.space5 },
-  { id: 'mcl', label: 'Línea medioclavicular', short: 'LMC', color: LANDMARK_COLOR.mcl },
-  { id: 'aal', label: 'Línea axilar anterior', short: 'LAA', color: LANDMARK_COLOR.aal },
-  { id: 'mal', label: 'Línea axilar media', short: 'LAM', color: LANDMARK_COLOR.mal },
+  { id: 'eic4', label: '4.º espacio intercostal', short: '4.º EIC', color: LANDMARK_COLOR.space4, zone: ['left'] },
+  { id: 'eic4L', label: '4.º espacio intercostal', short: '4.º EIC', color: LANDMARK_COLOR.space4, zone: ['right'] },
+  { id: 'eic5', label: '5.º espacio intercostal', short: '5.º EIC', color: LANDMARK_COLOR.space5, zone: ['left'] },
+  { id: 'eic5L', label: '5.º espacio intercostal', short: '5.º EIC', color: LANDMARK_COLOR.space5, zone: ['right'] },
+  { id: 'mcl', label: 'Línea medioclavicular', short: 'LMC', color: LANDMARK_COLOR.mcl, zone: ['left'] },
+  { id: 'mclR', label: 'Línea medioclavicular', short: 'LMC', color: LANDMARK_COLOR.mcl, zone: ['right'] },
+  { id: 'aal', label: 'Línea axilar anterior', short: 'LAA', color: LANDMARK_COLOR.aal, zone: ['left'] },
+  { id: 'aalR', label: 'Línea axilar anterior', short: 'LAA', color: LANDMARK_COLOR.aal, zone: ['right'] },
+  { id: 'mal', label: 'Línea axilar media', short: 'LAM', color: LANDMARK_COLOR.mal, zone: ['left', 'posterior'] },
+  { id: 'malR', label: 'Línea axilar media', short: 'LAM', color: LANDMARK_COLOR.mal, zone: ['right'] },
+  { id: 'pal', label: 'Línea axilar posterior', short: 'LAP', color: LANDMARK_COLOR.aal, zone: ['posterior'] },
+  { id: 'scapLine', label: 'Línea medioescapular', short: 'L. escap.', color: LANDMARK_COLOR.mcl, zone: ['posterior'] },
+  { id: 'para', label: 'Línea paravertebral', short: 'L. parav.', color: LANDMARK_COLOR.space4, zone: ['posterior'] },
+  { id: 'tip', label: 'Punta de la escápula', short: 'Punta esc.', color: LANDMARK_COLOR.bone, zone: ['posterior'] },
   { id: 'scapula', label: 'Escápula izquierda', short: 'Escápula', color: LANDMARK_COLOR.bone },
   { id: 'spine', label: 'Columna torácica', short: 'Columna', color: LANDMARK_COLOR.bone },
   { id: 'DEVICE', label: 'Generador MCP/DAI', short: 'MCP/DAI', color: '#fbbf24', ap: true },
@@ -75,7 +91,10 @@ function makeTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) =
 
 const FONT = 'Inter, system-ui, sans-serif';
 
-function padTexture(item: TargetItem, state: 'hint' | 'active' | 'ok' | 'wrong') {
+/** `ref`: electrodo del ECG estándar que ya está puesto y solo orienta. */
+type MarkerState = 'hint' | 'active' | 'ok' | 'wrong' | 'ref';
+
+function padTexture(item: TargetItem, state: MarkerState) {
   const [w, h] = [item.pad![0] * 42, item.pad![1] * 42];
   return makeTexture(w, h, (c) => {
     const hint = state === 'hint' || state === 'active';
@@ -103,21 +122,21 @@ function padTexture(item: TargetItem, state: 'hint' | 'active' | 'ok' | 'wrong')
   });
 }
 
-function electrodeTexture(item: TargetItem, state: 'hint' | 'active' | 'ok' | 'wrong') {
+function electrodeTexture(item: TargetItem, state: MarkerState) {
   return makeTexture(192, 192, (c) => {
     const hint = state === 'hint' || state === 'active';
     c.beginPath();
     c.arc(96, 96, 84, 0, Math.PI * 2);
-    c.fillStyle = hint ? (state === 'active' ? 'rgba(16,185,129,0.55)' : 'rgba(15,23,42,0.5)') : item.color;
+    c.fillStyle = hint ? (state === 'active' ? 'rgba(16,185,129,0.55)' : 'rgba(15,23,42,0.5)') : state === 'ref' ? '#64748b' : item.color;
     c.fill();
     c.lineWidth = hint ? 8 : 15;
-    c.strokeStyle = hint ? (state === 'active' ? '#a7f3d0' : '#e2e8f0') : state === 'ok' ? '#22c55e' : '#f43f5e';
+    c.strokeStyle = hint ? (state === 'active' ? '#a7f3d0' : '#e2e8f0') : state === 'ok' ? '#22c55e' : state === 'ref' ? '#cbd5e1' : '#f43f5e';
     if (hint) c.setLineDash([20, 15]);
     c.stroke();
-    c.fillStyle = hint ? '#ffffff' : (item.textColor ?? '#ffffff');
+    c.fillStyle = hint || state === 'ref' ? '#ffffff' : (item.textColor ?? '#ffffff');
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = `800 ${item.shortLabel.length > 1 ? 78 : 98}px ${FONT}`;
+    c.font = `800 ${[98, 78, 58][item.shortLabel.length - 1]}px ${FONT}`;
     c.fillText(item.shortLabel, 96, 101);
   });
 }
@@ -125,7 +144,7 @@ function electrodeTexture(item: TargetItem, state: 'hint' | 'active' | 'ok' | 'w
 const Marker: React.FC<{
   item: TargetItem;
   at: SurfacePoint;
-  state: 'hint' | 'active' | 'ok' | 'wrong';
+  state: MarkerState;
   project: Projector;
   onGrab?: (e: ThreeEvent<PointerEvent>) => void;
 }> = ({ item, at, state, project, onGrab }) => {
@@ -225,21 +244,30 @@ const Device: React.FC<{ project: Projector }> = ({ project }) => {
   );
 };
 
-const LINE_STYLE: { id: string; color: string; width: number; dashed?: boolean; opacity?: number }[] = [
+const LINE_STYLE: { id: string; color: string; width: number; dashed?: boolean; opacity?: number; zone?: Zone[] }[] = [
   { id: 'louis', color: LANDMARK_COLOR.bone, width: 3 },
   { id: 'eic4r', color: LANDMARK_COLOR.space4, width: 2.5, opacity: 0.85 },
   { id: 'eic4l', color: LANDMARK_COLOR.space4, width: 2.5, opacity: 0.85 },
   { id: 'eic5r', color: LANDMARK_COLOR.space5, width: 2.5, opacity: 0.85 },
   { id: 'eic5l', color: LANDMARK_COLOR.space5, width: 2.5, opacity: 0.85 },
-  { id: 'mcl', color: LANDMARK_COLOR.mcl, width: 1.5, dashed: true },
-  { id: 'aal', color: LANDMARK_COLOR.aal, width: 1.5, dashed: true },
-  { id: 'mal', color: LANDMARK_COLOR.mal, width: 1.5, dashed: true },
-  { id: 'level', color: '#f8fafc', width: 1.2, dashed: true, opacity: 0.7 },
+  { id: 'mcl', color: LANDMARK_COLOR.mcl, width: 1.5, dashed: true, zone: ['left'] },
+  { id: 'aal', color: LANDMARK_COLOR.aal, width: 1.5, dashed: true, zone: ['left'] },
+  { id: 'mal', color: LANDMARK_COLOR.mal, width: 1.5, dashed: true, zone: ['left', 'posterior'] },
+  { id: 'level', color: '#f8fafc', width: 1.2, dashed: true, opacity: 0.7, zone: ['left'] },
+  { id: 'mclR', color: LANDMARK_COLOR.mcl, width: 1.5, dashed: true, zone: ['right'] },
+  { id: 'aalR', color: LANDMARK_COLOR.aal, width: 1.5, dashed: true, zone: ['right'] },
+  { id: 'malR', color: LANDMARK_COLOR.mal, width: 1.5, dashed: true, zone: ['right'] },
+  { id: 'levelR', color: '#f8fafc', width: 1.2, dashed: true, opacity: 0.7, zone: ['right'] },
+  { id: 'pal', color: LANDMARK_COLOR.aal, width: 1.5, dashed: true, zone: ['posterior'] },
+  { id: 'scapLine', color: LANDMARK_COLOR.mcl, width: 1.5, dashed: true, zone: ['posterior'] },
+  { id: 'para', color: LANDMARK_COLOR.space4, width: 1.5, dashed: true, zone: ['posterior'] },
+  { id: 'levelPost', color: '#f8fafc', width: 1.6, dashed: true, opacity: 0.85, zone: ['posterior'] },
 ];
 
 const BONES = ['ribs', 'cartilage', 'sternum', 'clavicles', 'scapulae', 'spine'] as const;
 
 export interface TorsoSceneProps {
+  mode: PracticeMode;
   items: TargetItem[];
   placed: Record<string, PlacedState>;
   selectedId: string | null;
@@ -274,7 +302,7 @@ const Rig: React.FC<{ view: TorsoView; tick: number; controlsRef: React.RefObjec
     const c = controlsRef.current;
     if (!c) return;
     if (animating.current) {
-      const k = 1 - Math.exp(-Math.min(dt, 0.05) * 6);
+      const k = 1 - Math.exp(-Math.min(dt, 0.4) * 6);
       const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(c.target));
       const to = goal.current.s;
       const dTheta = THREE.MathUtils.euclideanModulo(to.theta - s.theta + Math.PI, Math.PI * 2) - Math.PI;
@@ -316,7 +344,7 @@ const Rig: React.FC<{ view: TorsoView; tick: number; controlsRef: React.RefObjec
 export type PickAt = (clientX: number, clientY: number) => SurfacePoint | null;
 
 const Torso: React.FC<TorsoSceneProps & { pickRef: React.MutableRefObject<PickAt | null>; labels: AnchorItem[]; labelElements: LabelElements }> = (props) => {
-  const { items, placed, selectedId, showHints, showLandmarks, showHeart, showDevice, view, viewTick, onPlace, onSelect, pickRef, labels, labelElements } = props;
+  const { mode, items, placed, selectedId, showHints, showLandmarks, showHeart, showDevice, view, viewTick, onPlace, onSelect, pickRef, labels, labelElements } = props;
   const { nodes } = useGLTF(TORSO_MODEL_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const { camera, gl } = useThree();
   const [skin, setSkin] = useState<THREE.Mesh | null>(null);
@@ -444,7 +472,7 @@ const Torso: React.FC<TorsoSceneProps & { pickRef: React.MutableRefObject<PickAt
         </mesh>
       )}
       {showLandmarks &&
-        LINE_STYLE.map((l) => (
+        LINE_STYLE.filter((l) => !l.zone || l.zone.includes(zoneOf(mode))).map((l) => (
           <Line
             key={l.id}
             points={LINES[l.id]}
@@ -461,6 +489,7 @@ const Torso: React.FC<TorsoSceneProps & { pickRef: React.MutableRefObject<PickAt
           />
         ))}
       {skin && showDevice && <Device project={project} />}
+      {skin && REFERENCES[mode]?.map((it) => <Marker key={`ref-${it.id}`} item={it} at={POINTS[it.id]} state="ref" project={project} />)}
       {skin &&
         items.map((it) => {
           const state = placed[it.id];
@@ -485,8 +514,8 @@ export const TorsoScene: React.FC<TorsoSceneProps> = (props) => {
   const [labelElements] = useState(createLabelElements);
   const labels = useMemo<AnchorItem[]>(
     () =>
-      LANDMARKS.filter((l) => (l.ap ? props.showDevice : props.showLandmarks)).map((l) => ({ ...l, position: POINTS[l.id].p })),
-    [props.showDevice, props.showLandmarks]
+      LANDMARKS.filter((l) => (l.ap ? props.showDevice : props.showLandmarks && (!l.zone || l.zone.includes(zoneOf(props.mode))))).map((l) => ({ ...l, position: POINTS[l.id].p })),
+    [props.mode, props.showDevice, props.showLandmarks]
   );
 
   return (

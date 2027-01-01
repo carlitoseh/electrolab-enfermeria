@@ -146,6 +146,15 @@ z5 = eic(bl, 5, mcl)
 AAL, MAL = -112., -62.
 P = {'V1': front(-xs, z4R), 'V2': front(xs, z4L), 'V4': front(mcl, z5), 'V5': side(AAL, z5), 'V6': side(MAL, z5)}
 mid = (P['V2'][0] + P['V4'][0]) / 2; P['V3'] = front(mid[0], mid[2])
+# derechas (espejo anatomico, medido sobre sus propias costillas) y posteriores (al nivel de V6)
+mclR = -(lambda v: (abs(v[:, 0]).min() + abs(v[:, 0]).max()) / 2)(load('FJ3362')[0]); z5R = eic(br, 5, mclR)
+sideR = lambda y, z: cast([-60, y, z], [-1, 0, 0])
+sca = load('FJ3279')[0]; tip = sca[sca[:, 2] < sca[:, 2].min() + 6].mean(0)
+PAL, PARA = -18., 32.
+P |= {'V4R': front(mclR, z5R), 'V5R': sideR(AAL, z5R), 'V6R': sideR(MAL, z5R), 'V7': side(PAL, z5), 'V8': back(tip[0], z5), 'V9': back(PARA, z5)}
+mid = (P['V1'][0] + P['V4R'][0]) / 2; P['V3R'] = front(mid[0], mid[2])
+P |= {'mclR': front(mclR, 1262), 'aalR': sideR(AAL, 1090), 'malR': sideR(MAL, 1075), 'eic4L': front(62, eic(bl, 4, 62)), 'eic5L': front(mcl, eic(bl, 5, mcl)),
+    'pal': side(PAL, 1080), 'scapLine': back(tip[0], 1095), 'para': back(PARA, 1070), 'tip': back(tip[0], tip[2] + 4)}
 P |= {'RA': front(-150, 1300), 'LA': front(150, 1300), 'RL': front(-102, 918), 'LL': front(102, 918),
     'PAD_STERNAL': front(-72, 1250), 'PAD_APEX': side(MAL - 6, z5), 'PAD_ANT': front(56, 1152), 'PAD_POST': back(66, 1140), 'DEVICE': front(112, 1296),
     'louis': front(0, louis), 'clavicle': front(-78, 1332), 'mcl': front(mcl, 1262), 'aal': side(AAL, 1090), 'mal': side(MAL, 1075), 'eic4': front(-62, eic(br, 4, -62)), 'eic5': front(-mcl, eic(br, 5, -mcl)),
@@ -155,13 +164,17 @@ line = lambda fn, z0, z1: [off(fn(z)) for z in np.linspace(z0, z1, 46)]
 def space(b, k, sgn, x1): return [off(front(sgn * x, eic(b, k, sgn * x))) for x in np.linspace(26, x1, 16)]
 axis = lambda a: cast([0, -95, z5], [np.sin(a), -np.cos(a), 0])
 a4, a6 = (np.arctan2(P[k][0][0], -(P[k][0][1] + 95)) for k in ('V4', 'V6'))
-Ls = {'mcl': line(lambda z: front(mcl, z), 1318, 1070), 'aal': line(lambda z: side(AAL, z), 1192, 1070), 'mal': line(lambda z: side(MAL, z), 1196, 1070),
+a4R, a6R, a9 = (np.arctan2(P[k][0][0], -(P[k][0][1] + 95)) for k in ('V4R', 'V6R', 'V9'))
+axisR = lambda a: cast([0, -95, z5R], [np.sin(a), -np.cos(a), 0])
+Ls = {'mclR': line(lambda z: front(mclR, z), 1318, 1070), 'aalR': line(lambda z: sideR(AAL, z), 1192, 1070), 'malR': line(lambda z: sideR(MAL, z), 1196, 1070),
+    'levelR': [off(axisR(a)) for a in np.linspace(a4R, a6R, 40)], 'levelPost': [off(axis(a)) for a in np.linspace(a6, a9, 50)],
+    'pal': line(lambda z: side(PAL, z), 1192, 1060), 'scapLine': line(lambda z: back(tip[0], z), 1186, 1060), 'para': line(lambda z: back(PARA, z), 1250, 1060), 'mcl': line(lambda z: front(mcl, z), 1318, 1070), 'aal': line(lambda z: side(AAL, z), 1192, 1070), 'mal': line(lambda z: side(MAL, z), 1196, 1070),
     'level': [off(axis(a)) for a in np.linspace(a4, a6, 40)], 'louis': [off(front(x, louis)) for x in np.linspace(-24, 24, 12)],
     'eic4r': space(br, 4, -1, 80), 'eic4l': space(bl, 4, 1, 80), 'eic5r': space(br, 5, -1, 88), 'eic5l': space(bl, 5, 1, 88)}
 
 # comprobaciones anatomicas
 ribat = lambda p: sorted((round(float(np.linalg.norm(v - p, axis=1).min())), k) for k, v in bl.items())[:3]
-for k in ('V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'PAD_ANT', 'DEVICE'): print(k, P[k][0].round(0), 'costillas (mm,n):', ribat(P[k][0] * ([-1, 1, 1] if k == 'V1' else [1, 1, 1])))
+for k in ('V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V3R', 'V4R', 'V5R', 'V6R', 'V7', 'V8', 'V9', 'PAD_ANT', 'DEVICE'): print(k, P[k][0].round(0), 'costillas (mm,n):', ribat(P[k][0] * ([-1, 1, 1] if k == 'V1' or k[-1] == 'R' else [1, 1, 1])))
 print('louis', louis, 'mcl', mcl, 'EIC4', z4L, z4R, 'nivel V4', z5, '| 4a en x=27', zfront(bl[4], 27), '5a', zfront(bl[5], 27), '| 5a en LMC', zfront(bl[5], mcl), '6a', zfront(bl[6], mcl))
 
 # ------------------------------------------------------------------ GLB (posiciones int16)

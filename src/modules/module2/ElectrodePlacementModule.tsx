@@ -17,11 +17,92 @@ import { evaluatePlacement, ITEMS, PlacedState, PracticeMode, TorsoView } from '
 import { TorsoScene } from './torso/TorsoScene';
 import { POINTS, SurfacePoint } from './torso/torsoAtlas';
 
-const VIEW_TABS: { id: TorsoView; label: string }[] = [
-  { id: 'front', label: 'Anterior' },
-  { id: 'chest', label: 'Precordial' },
-  { id: 'side', label: 'Lateral izq.' },
-  { id: 'back', label: 'Posterior' },
+const VIEW_LABEL: Record<TorsoView, string> = {
+  front: 'Anterior',
+  chest: 'Precordial',
+  side: 'Lateral izq.',
+  chestR: 'Precordial dcha.',
+  sideR: 'Lateral dcha.',
+  backL: 'Posterior izq.',
+  back: 'Posterior',
+};
+
+interface ModeConfig {
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  active: string;
+  tray: string;
+  tipTitle: string;
+  views: TorsoView[];
+  /** Vista al empezar y vista en la que se enseña la solución. */
+  start: TorsoView;
+  solution: TorsoView;
+}
+
+const MODES: Record<PracticeMode, ModeConfig> = {
+  ecg12: {
+    label: 'ECG 12 derivaciones',
+    icon: Activity,
+    active: 'bg-emerald-600',
+    tray: 'Bandeja IEC (4 Miembros + 6 Precordiales)',
+    tipTitle: 'Regla Nemotécnica IEC (Europa)',
+    views: ['front', 'chest', 'side', 'back'],
+    start: 'front',
+    solution: 'chest',
+  },
+  right: {
+    label: 'Derechas (V3R–V6R)',
+    icon: Heart,
+    active: 'bg-emerald-600',
+    tray: 'Precordiales derechas',
+    tipTitle: 'Cuándo y cómo: derivaciones derechas',
+    views: ['front', 'chestR', 'sideR', 'back'],
+    start: 'chestR',
+    solution: 'chestR',
+  },
+  posterior: {
+    label: 'Posteriores (V7–V9)',
+    icon: Heart,
+    active: 'bg-emerald-600',
+    tray: 'Precordiales posteriores',
+    tipTitle: 'Cuándo y cómo: derivaciones posteriores',
+    views: ['front', 'side', 'backL', 'back'],
+    start: 'backL',
+    solution: 'backL',
+  },
+  pads_al: {
+    label: 'Parches anterolateral',
+    icon: Zap,
+    active: 'bg-sky-600',
+    tray: 'Parches Multifunción (DESA / MCP)',
+    tipTitle: 'Posición Anterolateral (Estándar ERC)',
+    views: ['front', 'chest', 'side', 'back'],
+    start: 'front',
+    solution: 'front',
+  },
+  pads_ap: {
+    label: 'Parches anteroposterior (MCP/DAI)',
+    icon: ShieldAlert,
+    active: 'bg-indigo-600',
+    tray: 'Parches Multifunción (DESA / MCP)',
+    tipTitle: 'Posición Anteroposterior (ERC)',
+    views: ['front', 'chest', 'side', 'back'],
+    start: 'front',
+    solution: 'front',
+  },
+};
+
+const EXTRA_LEAD_ERRORS = [
+  {
+    title: 'No rotular el trazado con las derivaciones extra',
+    detail:
+      'El electrocardiógrafo seguirá imprimiendo «V3, V4, V5, V6». Tacha y escribe a mano V3R–V6R o V7–V9: sin rotular, otra persona lo leerá como un ECG estándar y puede errar el diagnóstico.',
+  },
+  {
+    title: 'Retrasar el ECG de derechas en un infarto inferior',
+    detail:
+      'La elevación del ST en V4R puede desaparecer en pocas horas. Regístralas en cuanto veas elevación en DII, DIII y aVF. Si hay afectación del ventrículo derecho, los nitratos pueden causar hipotensión grave: avisa antes de administrarlos.',
+  },
 ];
 
 const COMMON_CLINICAL_ERRORS = [
@@ -67,6 +148,7 @@ export const ElectrodePlacementModule: React.FC = () => {
   } | null>(null);
 
   const items = ITEMS[practiceMode];
+  const config = MODES[practiceMode];
   const goTo = (view: TorsoView) => setCamera((c) => ({ view, tick: c.tick + 1 }));
 
   /** Con las guías visibles la cámara acompaña; en modo examen no, para no dar pistas. */
@@ -81,7 +163,7 @@ export const ElectrodePlacementModule: React.FC = () => {
     setPlaced({});
     setLastFeedback(null);
     setSelectedItemId(ITEMS[mode][0].id);
-    goTo('front');
+    goTo(MODES[mode].start);
   };
 
   const place = (itemId: string, at: SurfacePoint) => {
@@ -111,7 +193,7 @@ export const ElectrodePlacementModule: React.FC = () => {
       title: 'Solución anatómica mostrada',
       message: 'Gira el torso y observa la relación con el ángulo de Louis, los espacios intercostales y las líneas axilares. Pulsa Reiniciar para practicar.',
     });
-    goTo(practiceMode === 'ecg12' ? 'chest' : 'front');
+    goTo(config.solution);
   };
 
   return (
@@ -129,46 +211,24 @@ export const ElectrodePlacementModule: React.FC = () => {
             Selecciona cada electrodo o parche y colócalo sobre el torso guiándote por las costillas, el esternón y las líneas axilares.
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-col sm:flex-row w-full sm:w-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-1">
-            <button
-              type="button"
-              onClick={() => restart('ecg12')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                practiceMode === 'ecg12'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Activity className="h-3.5 w-3.5" />
-              ECG 12 Derivaciones
-            </button>
-            <button
-              type="button"
-              onClick={() => restart('pads_al')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                practiceMode === 'pads_al'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Zap className="h-3.5 w-3.5" />
-              Parches Anterolateral
-            </button>
-            <button
-              type="button"
-              onClick={() => restart('pads_ap')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                practiceMode === 'pads_ap'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <ShieldAlert className="h-3.5 w-3.5" />
-              Parches Anteroposterior (MCP/DAI)
-            </button>
-          </div>
+        <div className="grid shrink-0 grid-cols-1 gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-1 sm:grid-cols-2">
+          {(Object.keys(MODES) as PracticeMode[]).map((id) => {
+            const { icon: Icon, label, active } = MODES[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => restart(id)}
+                aria-pressed={practiceMode === id}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-xs font-bold transition-all ${
+                  id === 'ecg12' ? 'sm:col-span-2' : ''
+                } ${practiceMode === id ? `${active} text-white shadow-sm` : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -179,9 +239,7 @@ export const ElectrodePlacementModule: React.FC = () => {
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">
-                {practiceMode === 'ecg12'
-                  ? 'Bandeja IEC (4 Miembros + 6 Precordiales)'
-                  : 'Parches Multifunción (DESA / MCP)'}
+                {config.tray}
               </h3>
               <span className="clinical-mono rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-300">
                 {correctCount} / {items.length}
@@ -297,11 +355,7 @@ export const ElectrodePlacementModule: React.FC = () => {
           <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 text-xs space-y-2">
             <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               <Info className="h-4 w-4" />
-              {practiceMode === 'ecg12'
-                ? 'Regla Nemotécnica IEC (Europa)'
-                : practiceMode === 'pads_al'
-                  ? 'Posición Anterolateral (Estándar ERC)'
-                  : 'Posición Anteroposterior (ERC)'}
+              {config.tipTitle}
             </div>
             {practiceMode === 'ecg12' ? (
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -316,6 +370,34 @@ export const ElectrodePlacementModule: React.FC = () => {
                   muñecas y tobillos: en el tronco cambian el eje y la morfología.
                 </span>
               </p>
+            ) : practiceMode === 'right' ? (
+              <div className="space-y-2 text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p>
+                  <strong>Cuándo:</strong> en todo infarto <strong>inferior</strong> (ST elevado en DII, DIII y aVF), para descartar
+                  afectación del <strong>ventrículo derecho</strong>.
+                </p>
+                <p>
+                  <strong>Cómo:</strong> deja V1 y V2 en su sitio y pasa los cables de V3, V4, V5 y V6 al lado derecho. Si solo hay tiempo
+                  para una, registra <strong>V4R</strong>.
+                </p>
+                <p>
+                  <strong>Qué buscar:</strong> elevación del ST ≥ 0,5 mm en V3R y V4R (≥ 1 mm en hombres menores de 30 años).
+                </p>
+              </div>
+            ) : practiceMode === 'posterior' ? (
+              <div className="space-y-2 text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p>
+                  <strong>Cuándo:</strong> si hay <strong>descenso del ST en V1–V3</strong>, sobre todo con R alta y T positiva, o sospecha de
+                  infarto <strong>posterior</strong>.
+                </p>
+                <p>
+                  <strong>Cómo:</strong> con el paciente incorporado o girado a su derecha, pasa los cables de V4, V5 y V6 a V7, V8 y V9,
+                  todos <strong>a la altura de V6</strong>.
+                </p>
+                <p>
+                  <strong>Qué buscar:</strong> elevación del ST ≥ 0,5 mm en V7–V9 (≥ 1 mm en hombres menores de 40 años).
+                </p>
+              </div>
             ) : practiceMode === 'pads_al' ? (
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                 Es la posición de elección en la mayoría de paradas cardiorrespiratorias (FV/TVSP): permite colocar los parches sin interrumpir ni movilizar al paciente durante las compresiones torácicas.
@@ -333,17 +415,17 @@ export const ElectrodePlacementModule: React.FC = () => {
           {/* Torso 3D */}
           <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900">
             <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 px-3 py-2.5">
-              {VIEW_TABS.map((v) => (
+              {config.views.map((v) => (
                 <button
-                  key={v.id}
+                  key={v}
                   type="button"
-                  onClick={() => goTo(v.id)}
-                  aria-pressed={camera.view === v.id}
+                  onClick={() => goTo(v)}
+                  aria-pressed={camera.view === v}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                    camera.view === v.id ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                    camera.view === v ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >
-                  {v.label}
+                  {VIEW_LABEL[v]}
                 </button>
               ))}
               <span className="ml-auto hidden text-[11px] text-slate-400 md:inline">Arrastra para girar · toca la piel para colocar</span>
@@ -371,6 +453,7 @@ export const ElectrodePlacementModule: React.FC = () => {
               ))}
             </div>
             <TorsoScene
+              mode={practiceMode}
               items={items}
               placed={placed}
               selectedId={selectedItemId}
@@ -446,7 +529,7 @@ export const ElectrodePlacementModule: React.FC = () => {
               Errores Frecuentes en la Práctica Clínica de Enfermería
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {COMMON_CLINICAL_ERRORS.map((err, i) => (
+              {(practiceMode === 'right' || practiceMode === 'posterior' ? [...EXTRA_LEAD_ERRORS, ...COMMON_CLINICAL_ERRORS] : COMMON_CLINICAL_ERRORS).map((err, i) => (
                 <div
                   key={i}
                   className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3"
