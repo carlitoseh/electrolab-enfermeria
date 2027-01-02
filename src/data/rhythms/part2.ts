@@ -126,7 +126,7 @@ export const RHYTHMS_PART_2: RhythmCase[] = [
     ercAlgorithm: [
       'ALTO RIESGO DE ASISTOLIA (criterio explícito de las guías ERC de bradicardia).',
       'Colocar parches de MARCAPASOS TRANSCUTÁNEO listos sobre el paciente y preparar estimulación inmediata (o iniciar ya si signos adversos).',
-      'La Atropina suele ser INEFICAZ (o incluso paradójicamente empeorar el bloqueo infranodal); considerar perfusión de adrenalina/isoprenalina como puente a marcapasos transvenoso/definitivo.',
+      'NO dar Atropina en el bloqueo avanzado con QRS ancho: es ineficaz y puede empeorarlo (ERC 2025); considerar perfusión de adrenalina/isoprenalina como puente a marcapasos transvenoso/definitivo.',
     ],
     nursingCare: [
       'Adherir parches multifunción en el tórax en modo vigilancia/marcapasos desde el diagnóstico y mantener reposo absoluto en cama.',
@@ -261,7 +261,7 @@ export const RHYTHMS_PART_2: RhythmCase[] = [
     ercAlgorithm: [
       'Criterio máximo de RIESGO DE ASISTOLIA ERC (BAV completo con QRS ancho).',
       'Iniciar MARCAPASOS TRANSCUTÁNEO INMEDIATO (frecuencia 60–80 lpm, subir mA hasta lograr captura eléctrica + mecánica comprobada por pulso) previa analgesia/sedación si el estado lo permite.',
-      'Puente farmacológico si retraso de estimulación: perfusión de Adrenalina (2–10 mcg/min) o Isoprenalina; la Atropina NO suele funcionar en bloqueos infranodales con QRS ancho.',
+      'Puente farmacológico si retraso de estimulación: perfusión de Adrenalina (2–10 mcg/min) o Isoprenalina; la Atropina NO está recomendada en el bloqueo con QRS ancho (ERC 2025).',
       'Urgencia de marcapasos transvenoso temporal / definitivo.',
     ],
     nursingCare: [
@@ -677,7 +677,7 @@ export const RHYTHMS_PART_2: RhythmCase[] = [
     ercAlgorithm: [
       'Evaluar signos adversos ERC (hipotensión/shock, dolor torácico isquémico, insuficiencia cardíaca, alteración consciencia).',
       'SI INESTABLE (como en este caso: TA 78/46, dolor torácico): CARDIOVERSIÓN ELÉCTRICA SINCRONIZADA inmediata (120–150 J bifásica) previa sedoanalgesia rápida; hasta 3 intentos y luego Amiodarona 300 mg IV en 10–20 min + repetir choque.',
-      'SI ESTABLE (sin signos adversos): Amiodarona 300 mg IV en 10–60 min (o Procainamida IV) con desfibrilador preparado.',
+      'SI ESTABLE (sin signos adversos): Procainamida 10–15 mg/kg IV en 20 min o, si no está disponible o está contraindicada, Amiodarona 300 mg IV en 10–60 min, con desfibrilador preparado. Con cardiopatía estructural, el ERC 2025 recomienda cardioversión también si está estable.',
     ],
     nursingCare: [
       'Comprobar pulso y signos adversos antes de actuar (si pierde el pulso en cualquier momento → pasar a desfibrilación NO sincronizada + RCP).',

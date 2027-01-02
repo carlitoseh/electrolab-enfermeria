@@ -237,7 +237,7 @@ const PADS_AP_ITEMS: TargetItem[] = [
     color: '#0ea5e9',
     view: 'back',
     toleranceCm: 4,
-    anatomicalDesc: 'Espalda: por debajo de la escápula izquierda y lateral a la columna, enfrentado al parche anterior, con el corazón entre los dos.',
+    anatomicalDesc: 'Espalda: a la misma altura que el parche anterior, entre la columna y la vertical del borde interno de la escápula izquierda, con el corazón entre los dos.',
     pad: [9, 12],
   },
 ];

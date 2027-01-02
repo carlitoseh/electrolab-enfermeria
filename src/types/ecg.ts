@@ -1,4 +1,4 @@
-export type ModuleId = 'systematic' | 'electrodes' | 'simulator' | 'anatomy3d';
+export type ModuleId = 'systematic' | 'electrodes' | 'simulator' | 'anatomy3d' | 'lifesupport';
 
 export type RhythmMode =
   | 'sinus'

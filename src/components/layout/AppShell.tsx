@@ -5,6 +5,7 @@ import {
   UserCheck,
   HeartPulse,
   Box,
+  LifeBuoy,
   Sun,
   Moon,
   ShieldCheck,
@@ -44,7 +45,7 @@ const NAV_ITEMS: {
     id: 'simulator',
     badge: 'M3',
     title: 'Simulador Clínico',
-    subtitle: '58 ritmos + Quiz ERC',
+    subtitle: '58 ritmos + Quiz',
     icon: HeartPulse,
   },
   {
@@ -53,6 +54,13 @@ const NAV_ITEMS: {
     title: 'Laboratorio 3D',
     subtitle: 'Corazón 360° + Conducción',
     icon: Box,
+  },
+  {
+    id: 'lifesupport',
+    badge: 'M5',
+    title: 'Soporte Vital',
+    subtitle: 'AHA, ERC e ILCOR',
+    icon: LifeBuoy,
   },
 ];
 
@@ -88,19 +96,19 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
                     ElectroLab <span className="text-emerald-600 dark:text-emerald-400">Enfermería</span>
                   </h1>
-                  <span className="hidden xl:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  <span className="hidden 2xl:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                     <ShieldCheck className="h-3 w-3" />
-                    Guías ERC
+                    Guías 2025
                   </span>
                 </div>
-                <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="hidden sm:block xl:hidden 2xl:block text-xs text-slate-500 dark:text-slate-400 truncate">
                   Entrenamiento en Electrocardiografía Clínica, Fisiopatología 3D y Soporte Vital
                 </p>
               </div>
             </div>
 
             {/* Desktop Module Tabs */}
-            <nav className="hidden lg:flex items-center gap-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 p-1 border border-slate-200 dark:border-slate-800">
+            <nav className="hidden xl:flex items-center gap-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 p-1 border border-slate-200 dark:border-slate-800">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeModule === item.id;
@@ -110,7 +118,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     type="button"
                     onClick={() => onSelectModule(item.id)}
                   aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-3.5 py-2 text-left transition-all ${
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-all ${
                       active
                         ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm ring-1 ring-slate-200 dark:ring-emerald-500/30'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/50'
@@ -118,8 +126,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                   >
                     <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-emerald-500' : ''}`} />
                     <div className="leading-tight">
-                      <div className="text-xs font-semibold">{item.title}</div>
-                      <div className="text-[10px] opacity-75">{item.subtitle}</div>
+                      <div className="whitespace-nowrap text-xs font-semibold">{item.title}</div>
+                      <div className="hidden 2xl:block whitespace-nowrap text-[10px] opacity-75">{item.subtitle}</div>
                     </div>
                   </button>
                 );
@@ -132,7 +140,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 onClick={onToggleTheme}
                 title={isDark ? 'Cambiar a modo claro (teoría)' : 'Cambiar a modo oscuro (monitor)'}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
               >
                 {isDark ? (
                   <>
@@ -150,7 +158,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
 
           {/* Mobile / Tablet Module Selector */}
-          <div ref={mobileNavRef} className="flex lg:hidden gap-1.5 overflow-x-auto pb-2.5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div ref={mobileNavRef} className="flex xl:hidden gap-1.5 overflow-x-auto pb-2.5 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeModule === item.id;

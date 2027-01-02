@@ -201,7 +201,7 @@ export const RhythmSimulatorModule: React.FC = () => {
               Módulo 3 · {RHYTHMS_DATABASE.length} Escenarios Clínicos Reales
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-300">
-              Motor Sintético 60 FPS · Guías ERC
+              Motor Sintético 60 FPS · Guías ERC 2025
             </span>
           </div>
           <h2 className="mt-1.5 text-xl sm:text-2xl font-bold tracking-tight">
@@ -530,7 +530,7 @@ export const RhythmSimulatorModule: React.FC = () => {
               <div className="rounded-2xl border border-rose-500/25 bg-rose-500/5 dark:bg-rose-950/20 p-4 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                   <Zap className="h-4 w-4" />
-                  Algoritmo de Tratamiento (ERC)
+                  Algoritmo de Tratamiento (ERC 2025)
                 </div>
                 <ul className="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
                   {activeStudyCase.ercAlgorithm.map((step, i) => (

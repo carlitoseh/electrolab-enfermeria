@@ -11,6 +11,9 @@ const ElectrodePlacementModule = lazy(() =>
 const AnatomyLab3DModule = lazy(() =>
   import('./modules/module4/AnatomyLab3DModule').then((m) => ({ default: m.AnatomyLab3DModule }))
 );
+const LifeSupportModule = lazy(() =>
+  import('./modules/module5/LifeSupportModule').then((m) => ({ default: m.LifeSupportModule }))
+);
 
 export const App: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ModuleId>('systematic');
@@ -54,6 +57,13 @@ export const App: React.FC = () => {
           fallback={<p className="py-24 text-center text-sm text-slate-500 dark:text-slate-400">Cargando el corazón 3D…</p>}
         >
           <AnatomyLab3DModule />
+        </Suspense>
+      )}
+      {activeModule === 'lifesupport' && (
+        <Suspense
+          fallback={<p className="py-24 text-center text-sm text-slate-500 dark:text-slate-400">Cargando los algoritmos…</p>}
+        >
+          <LifeSupportModule />
         </Suspense>
       )}
     </AppShell>

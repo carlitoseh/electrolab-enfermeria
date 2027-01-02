@@ -75,7 +75,7 @@ const MODES: Record<PracticeMode, ModeConfig> = {
     icon: Zap,
     active: 'bg-sky-600',
     tray: 'Parches Multifunción (DESA / MCP)',
-    tipTitle: 'Posición Anterolateral (Estándar ERC)',
+    tipTitle: 'Posición Anterolateral (ERC 2025)',
     views: ['front', 'chest', 'side', 'back'],
     start: 'front',
     solution: 'front',
@@ -85,7 +85,7 @@ const MODES: Record<PracticeMode, ModeConfig> = {
     icon: ShieldAlert,
     active: 'bg-indigo-600',
     tray: 'Parches Multifunción (DESA / MCP)',
-    tipTitle: 'Posición Anteroposterior (ERC)',
+    tipTitle: 'Posición Anteroposterior (ERC 2025)',
     views: ['front', 'chest', 'side', 'back'],
     start: 'front',
     solution: 'front',
@@ -400,11 +400,11 @@ export const ElectrodePlacementModule: React.FC = () => {
               </div>
             ) : practiceMode === 'pads_al' ? (
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                Es la posición de elección en la mayoría de paradas cardiorrespiratorias (FV/TVSP): permite colocar los parches sin interrumpir ni movilizar al paciente durante las compresiones torácicas.
+                Es la posición de elección en la mayoría de paradas cardiorrespiratorias (FV/TVSP): permite colocar los parches sin interrumpir ni movilizar al paciente durante las compresiones torácicas. El parche lateral va <strong>bajo la axila, en la línea axilar media</strong>: compruébalo siempre.
               </p>
             ) : (
               <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                De elección en <strong>marcapasos transcutáneo</strong>, pacientes portadores de <strong>DAI/marcapasos implantado</strong> (evita colocar el parche a menos de 8 cm del generador) y cardioversión de fibrilación auricular refractaria.
+                De elección en <strong>marcapasos transcutáneo</strong>, pacientes portadores de <strong>DAI/marcapasos implantado</strong> (evita colocar el parche a menos de 8 cm del generador) y niños de menos de 25 kg. El ERC 2025 también propone cambiar a esta posición si la FV persiste <strong>tras 3 descargas</strong>.
               </p>
             )}
           </div>

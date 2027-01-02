@@ -39,7 +39,7 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
       'Confirmar ausencia de respuesta y respiración normal; iniciar RCP 30:2 inmediatamente y activar equipo de parada.',
       'DESFIBRILACIÓN PRECOZ: descarga bifásica de 150–200 J (según fabricante) en cuanto el monitor/DESA esté disponible.',
       'Reanudar compresiones torácicas de alta calidad inmediatamente durante 2 minutos sin comprobar pulso tras la descarga.',
-      'Tras la 3.ª descarga fallida: administrar Adrenalina 1 mg IV/IO (repetir cada 3–5 min) + Amiodarona 300 mg IV/IO en bolo (2.ª dosis 150 mg tras la 5.ª descarga; alternativa Lidocaína).',
+      'Tras la 3.ª descarga fallida: administrar Adrenalina 1 mg IV/IO (repetir cada 3–5 min) + Amiodarona 300 mg IV/IO en bolo (2.ª dosis 150 mg tras la 5.ª descarga; alternativa Lidocaína). Si persiste la FV, valorar cambiar los parches a posición anteroposterior (ERC 2025).',
     ],
     nursingCare: [
       'Garantizar seguridad perimetral ("¡Fuera todos, oxígeno retirado!") antes de cada descarga.',
@@ -83,9 +83,9 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
       'Sugiere parada prolongada con depleción energética miocárdica.',
     ],
     ercAlgorithm: [
-      'Aumentar ganancia del monitor y comprobar en otra derivación para diferenciar FV fina de asistolia.',
-      'Si se confirma FV fina claramente visible: desfibrilar a 150–200 J bifásica y continuar RCP 2 minutos.',
-      'Si hay duda razonable entre FV muy fina y asistolia, las guías ERC recomiendan NO desfibrilar (seguir protocolo de no desfibrilable + RCP de alta calidad para mejorar perfusión coronaria).',
+      'La FV se desfibrila sea cual sea su amplitud, también la fina (ERC 2025). Comprobar ganancia y conexiones sin retrasar la descarga ni detener las compresiones.',
+      'Desfibrilar a 150–200 J bifásica y continuar RCP 2 minutos.',
+      'Si hay duda entre FV fina y asistolia, las guías ERC 2025 indican DAR LA DESCARGA. Si no puedes decidir en 5 segundos, usa el desfibrilador en modo DEA.',
       'Administrar Adrenalina 1 mg IV/IO y Amiodarona 300 mg tras 3.ª descarga si persiste en rama desfibrilable.',
     ],
     nursingCare: [
@@ -95,14 +95,14 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
     ],
     clinicalVignette:
       'Mujer de 72 años hallada en parada cardiorrespiratoria no presenciada hace ~8 minutos. En el monitor se aprecia una línea ondulante caótica de baja amplitud (~2 mm) sin pulso palpable.',
-    priorityIntervention: 'Desfibrilación bifásica (150–200 J) tras confirmar FV fina y continuar RCP de alta calidad 2 minutos',
+    priorityIntervention: 'Desfibrilación bifásica inmediata (150–200 J) y continuar RCP de alta calidad 2 minutos',
     distractorInterventions: [
       'Colocar marcapasos transcutáneo en modo demanda inmediatamente',
       'Administrar Adenosina 6 mg IV rápida en bolo',
       'Finalizar reanimación al confundirla directamente con asistolia',
     ],
     feedbackRationale:
-      'Cuando se distingue claramente actividad fibrilatoria fina (> 1–2 mm), sigue siendo una FV desfibrilable; la RCP de calidad y la desfibrilación precoz son determinantes para recuperar circulación espontánea.',
+      'La FV fina es desfibrilable: el ERC 2025 recomienda la descarga inmediata con cualquier amplitud, y también si dudas entre FV fina y asistolia. La RCP de calidad y la desfibrilación precoz son determinantes para recuperar circulación espontánea.',
   },
   {
     id: 'vt-mono-pulseless',
@@ -268,13 +268,13 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
     ecgCriteria: [
       'Línea isoeléctrica plana o casi plana sin actividad eléctrica ventricular detectable.',
       'Ausencia absoluta de complejos QRS (ocasionalmente pueden persistir ondas P aisladas: "asistolia con ondas P").',
-      'Obligatorio descartar línea plana por desconexión de electrodos, ganancia baja o FV fina oculta.',
+      'Obligatorio descartar línea plana por desconexión de electrodos, ganancia baja o FV fina oculta (si dudas entre FV fina y asistolia, el ERC 2025 indica desfibrilar).',
     ],
     ercAlgorithm: [
-      'RITMO NO DESFIBRILABLE: NO administrar descarga eléctrica (empeora el pronóstico y retrasa compresiones).',
+      'ASISTOLIA CONFIRMADA, NO DESFIBRILABLE: NO administrar descarga eléctrica (empeora el pronóstico y retrasa compresiones).',
       'Iniciar/continuar RCP 30:2 de alta calidad de inmediato durante ciclos de 2 minutos.',
       'Administrar Adrenalina 1 mg IV/IO TAN PRONTO COMO SE DISPONGA DE ACCESO VASCULAR, y repetir cada 3–5 minutos.',
-      'Identificar y tratar agresivamente causas reversibles: 4H (Hipoxia, Hipovolemia, Hipo/Hiperpotasemia, Hipotermia) y 4T (Neumotórax a Tensión, Taponamiento, Tóxicos, Trombosis coronaria/pulmonar).',
+      'Identificar y tratar agresivamente causas reversibles: 4H (Hipoxia, Hipovolemia, Hipo/Hiperpotasemia u otra alteración metabólica, Hipo/Hipertermia) y 4T (Neumotórax a Tensión, Taponamiento, Tóxicos, Trombosis coronaria/pulmonar).',
     ],
     nursingCare: [
       'Verificar protocolo de "línea plana": electrodos bien adheridos, derivación cambiada (DII→DI/Palas) y ganancia aumentada sin interrumpir compresiones.',
@@ -363,7 +363,7 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
     ],
     ercAlgorithm: [
       'Algoritmo NO desfibrilable ERC: RCP 30:2 inmediata + Adrenalina 1 mg IV/IO cada 3–5 min.',
-      'Si se sospecha hiperpotasemia (enfermedad renal, QRS muy ancho): administrar Cloruro Cálcico 10% 10 ml IV (o Gluconato Cálcico) + insulina/glucosa y bicarbonato sódico si acidosis grave.',
+      'Si se sospecha hiperpotasemia (enfermedad renal, QRS muy ancho): administrar Cloruro Cálcico 10% 10 ml IV (o Gluconato Cálcico) + insulina/glucosa y bicarbonato sódico 50 mmol (ERC 2025).',
       'Reevaluación de ritmo cada 2 minutos sin interrupciones prolongadas.',
     ],
     nursingCare: [
@@ -407,7 +407,7 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
     ],
     ercAlgorithm: [
       'RITMO NO DESFIBRILABLE: RCP inmediata 30:2 + Adrenalina 1 mg IV/IO precoz cada 3–5 min.',
-      'Buscar causa obstructiva/hipovolémica: si TEP masivo confirmado/altamente sospechado, considerar trombólisis intra-parada y prolongar RCP 60–90 min.',
+      'Buscar causa obstructiva/hipovolémica: si TEP masivo confirmado/altamente sospechado, considerar trombólisis intra-parada y prolongar RCP 60–90 min. No se recomienda de rutina sin esa sospecha (ILCOR 2026).',
       'Si hipovolemia: reposición rápida de volumen/sangre y control de hemorragia.',
     ],
     nursingCare: [
@@ -771,9 +771,9 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
       'Complejos QRS estrechos (< 0,12 s) con respuesta ventricular rápida (> 110–150 lpm).',
     ],
     ercAlgorithm: [
-      'Evaluar estabilidad hemodinámica (ERC): si hay signos adversos graves (shock, isquemia aguda, síncope, EAP) → CARDIOVERSIÓN ELÉCTRICA SINCRONIZADA (120–150 J bifásica) previa sedoanalgesia.',
-      'Si ESTABLE: control de frecuencia con betabloqueantes (metoprolol/esmolol), diltiazem o digoxina/amiodarona si insuficiencia cardíaca.',
-      'Valorar tiempo de inicio (< 48 h vs > 48 h o desconocido) para estrategia de anticoagulación antes de cardiovertir (riesgo de ictus embólico).',
+      'Evaluar estabilidad hemodinámica (ERC): si hay signos adversos graves (shock, isquemia aguda, síncope, EAP) → CARDIOVERSIÓN ELÉCTRICA SINCRONIZADA a la energía máxima del desfibrilador (ERC 2025; la AHA indica ≥ 200 J) previa sedoanalgesia.',
+      'Si ESTABLE: control de frecuencia con betabloqueantes (metoprolol/esmolol), verapamilo, diltiazem o digoxina si FEVI > 40 %; betabloqueante a dosis mínima o digoxina si FEVI < 40 %.',
+      'Valorar tiempo de inicio (> 24 h o desconocido: anticoagular, ERC 2025) antes de una cardioversión no urgente, por el riesgo de ictus embólico.',
     ],
     nursingCare: [
       'Valorar déficit de pulso (diferencia entre frecuencia apical auscultada y pulso radial).',
@@ -1128,7 +1128,7 @@ export const RHYTHMS_PART_1: RhythmCase[] = [
     ercAlgorithm: [
       'En ritmo sinusal basal asintomático: derivar a Electrofisiología para estratificación de riesgo y eventual ablación con catéter.',
       'ALERTA CRÍTICA ERC si desarrolla FA preexcitada (taquicardia irregular de QRS ancho): CONTRAINDICADOS bloqueadores del nodo AV (adenosina, verapamilo, diltiazem, digoxina, betabloqueantes, amiodarona IV) porque desvían impulsos a la vía accesoria y pueden desencadenar FV.',
-      'Si taquicardia inestable o FA preexcitada: cardioversión sincronizada o Procainamida/Flecainida IV.',
+      'Si taquicardia inestable o FA preexcitada: cardioversión sincronizada o Procainamida IV (ERC 2025).',
     ],
     nursingCare: [
       'Identificar y alertar inmediatamente en la historia sobre el patrón WPW para evitar fármacos frenadores del nodo AV en caso de FA.',
