@@ -18,9 +18,12 @@ import {
 import { ADULT, REVERSIBLE_CAUSES } from './adult';
 import { NEONATAL } from './neonatal';
 import { PAEDIATRIC } from './paediatric';
-import { REFERENCES, REF_BY_ID } from './references';
-import { ANTIDOTES, COMPARISON, ILCOR_2026, SPECIAL } from './topics';
+import { AntidoteGame } from './AntidoteGame';
+import { PoisoningsView } from './PoisoningsView';
+import { REFERENCES } from './references';
+import { COMPARISON, ILCOR_2026, SPECIAL } from './topics';
 import { FlowBranch, FlowItem, FlowStep, FlowVariant, Guideline, Population, RefId, StepKind } from './types';
+import { CARD, Cites } from './ui';
 
 const ALGORITHMS = [...ADULT, ...PAEDIATRIC, ...NEONATAL];
 
@@ -33,18 +36,17 @@ const POPULATIONS: { id: Population; label: string }[] = [
 const GUIDE_LABEL: Record<Guideline, string> = { erc: 'ERC 2025', aha: 'AHA 2025' };
 
 type GuideView = Guideline | 'both';
-type Section = 'algorithms' | 'compare' | 'special' | 'antidotes' | 'ilcor' | 'refs';
+type Section = 'algorithms' | 'compare' | 'special' | 'antidotes' | 'game' | 'ilcor' | 'refs';
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'algorithms', label: 'Algoritmos' },
   { id: 'compare', label: 'AHA frente a ERC' },
   { id: 'special', label: 'Situaciones especiales' },
-  { id: 'antidotes', label: 'Antídotos' },
+  { id: 'antidotes', label: 'Intoxicaciones y antídotos' },
+  { id: 'game', label: 'Juego de antídotos' },
   { id: 'ilcor', label: 'Novedades ILCOR 2026' },
   { id: 'refs', label: 'Referencias' },
 ];
-
-const CARD = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm';
 
 const KIND: Record<StepKind, { icon: React.ComponentType<{ className?: string }>; box: string; ink: string }> = {
   start: { icon: PlayCircle, box: 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50', ink: 'text-slate-500 dark:text-slate-400' },
@@ -72,24 +74,6 @@ const TONE: Record<FlowBranch['tone'], string> = {
   emerald: 'bg-emerald-700 text-white',
   slate: 'bg-slate-600 text-white',
 };
-
-const Cites: React.FC<{ ids: RefId[] }> = ({ ids }) => (
-  <span className="inline-flex flex-wrap gap-1 align-middle">
-    {ids.map((id) => (
-      <a
-        key={id}
-        href={REF_BY_ID[id].url}
-        target="_blank"
-        rel="noreferrer"
-        title={REF_BY_ID[id].text}
-        aria-label={`Referencia ${REF_BY_ID[id].n}: ${REF_BY_ID[id].org}`}
-        className="clinical-mono rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:underline"
-      >
-        [{REF_BY_ID[id].n}]
-      </a>
-    ))}
-  </span>
-);
 
 const Step: React.FC<{ step: FlowStep }> = ({ step }) => {
   const { icon: Icon, box, ink } = KIND[step.kind];
@@ -394,14 +378,9 @@ export const LifeSupportModule: React.FC = () => {
 
       {section === 'special' && <SpecialView />}
 
-      {section === 'antidotes' && (
-        <div className="space-y-3">
-          <Table caption="Antídotos en la intoxicación grave (AHA 2025)" head={['Antídoto', 'Indicación', 'Adulto', 'Niño']} rows={ANTIDOTES.map((a) => [a.name, a.use, a.adult, a.child])} />
-          <Source ids={['ahaSpecial', 'ebook']}>
-            Vía IV o IO salvo que se indique otra. La dosis pediátrica no supera la del adulto. Consulta siempre con toxicología: 91 562 04 20 (España, 24 h).
-          </Source>
-        </div>
-      )}
+      {section === 'antidotes' && <PoisoningsView onPlay={() => setSection('game')} />}
+
+      {section === 'game' && <AntidoteGame />}
 
       {section === 'ilcor' && (
         <div className="space-y-3">
@@ -441,7 +420,7 @@ export const LifeSupportModule: React.FC = () => {
             ))}
           </ol>
           <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-            Datos bibliográficos de las guías AHA y ERC obtenidos de PubMed. Los textos y esquemas son un resumen docente propio, no una traducción oficial.
+            Datos bibliográficos de las guías AHA y ERC y de los artículos de toxicología obtenidos de PubMed. Los textos y esquemas son un resumen docente propio, no una traducción oficial.
           </p>
         </section>
       )}

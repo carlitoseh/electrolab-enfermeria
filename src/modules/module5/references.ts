@@ -43,6 +43,44 @@ export const REFERENCES: Reference[] = [
     url: 'https://www.urgenciasyemergen.com/',
     urlLabel: 'urgenciasyemergen.com',
   },
+  {
+    id: 'antidotosEs',
+    org: 'Consenso español 2016',
+    text: 'Aguilar-Salmerón R, et al. Recomendaciones de disponibilidad y utilización de antídotos en los hospitales según su nivel de complejidad asistencial. Emergencias. 2016;28(1):45-54.',
+    url: 'https://revistaemergencias.org/wp-content/uploads/2023/08/Emergencias-2016_28_1_45-54-54.pdf',
+    urlLabel: 'revistaemergencias.org',
+  },
+  {
+    id: 'cima',
+    org: 'AEMPS',
+    text: 'Fichas técnicas del Centro de Información de Medicamentos (CIMA): acetilcisteína, azul de metileno, carbón activado, dantroleno, deferoxamina, fitomenadiona, flumazenilo, hidroxocobalamina, idarucizumab, protamina y andexanet alfa. Consulta: enero de 2027.',
+    url: 'https://cima.aemps.es/',
+    urlLabel: 'cima.aemps.es',
+  },
+  {
+    id: 'apap',
+    org: 'Consenso EE. UU. y Canadá 2023',
+    text: 'Dart RC, et al. Management of Acetaminophen Poisoning in the US and Canada: A Consensus Statement. JAMA Netw Open. 2023;6(8):e2327739.',
+    ...doi('10.1001/jamanetworkopen.2023.27739'),
+  },
+  {
+    id: 'octreotido',
+    org: 'Revisión 2012',
+    text: 'Glatstein M, et al. Octreotide for the treatment of sulfonylurea poisoning. Clin Toxicol (Phila). 2012;50(9):795-804.',
+    ...doi('10.3109/15563650.2012.734626'),
+  },
+  {
+    id: 'metanol',
+    org: 'AACT 2002',
+    text: 'Barceloux DG, et al. American Academy of Clinical Toxicology practice guidelines on the treatment of methanol poisoning. J Toxicol Clin Toxicol. 2002;40(4):415-446.',
+    ...doi('10.1081/clt-120006745'),
+  },
+  {
+    id: 'acepCo',
+    org: 'ACEP 2017',
+    text: 'Wolf SJ, et al. Clinical Policy: Critical Issues in the Evaluation and Management of Adult Patients Presenting to the Emergency Department With Acute Carbon Monoxide Poisoning. Ann Emerg Med. 2017;69(1):98-107.e6. Hay una revisión aprobada en 2025.',
+    ...doi('10.1016/j.annemergmed.2016.11.003'),
+  },
 ];
 
 export const REF_BY_ID = Object.fromEntries(REFERENCES.map((r, i) => [r.id, { ...r, n: i + 1 }])) as Record<

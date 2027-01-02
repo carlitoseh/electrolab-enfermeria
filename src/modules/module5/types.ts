@@ -46,7 +46,8 @@ export interface Algorithm {
 export type RefId =
   | 'ercExec' | 'ercBls' | 'ercAls' | 'ercPls' | 'ercNls' | 'ercSpecial' | 'ercFirstAid'
   | 'ahaExec' | 'ahaNeo' | 'ahaPbls' | 'ahaBls' | 'ahaPals' | 'ahaAls' | 'ahaSpecial' | 'ahaPost'
-  | 'ilcor2026' | 'ebook';
+  | 'ilcor2026' | 'ebook'
+  | 'antidotosEs' | 'cima' | 'apap' | 'octreotido' | 'metanol' | 'acepCo';
 
 export interface Reference {
   id: RefId;

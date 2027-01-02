@@ -94,17 +94,3 @@ export const SPECIAL: { title: string; items: string[]; refs: RefId[] }[] = [
     ],
   },
 ];
-
-/** AHA 2025, parte 10. Vía IV/IO salvo que se indique otra. */
-export const ANTIDOTES: { name: string; use: string; adult: string; child: string }[] = [
-  { name: 'Atropina', use: 'Organofosforados, carbamatos', adult: '1–2 mg, doblar cada 5 min', child: '0,02 mg/kg, doblar cada 5 min' },
-  { name: 'Azul de metileno', use: 'Metahemoglobinemia', adult: '1–2 mg/kg, repetible cada hora', child: '1–2 mg/kg, repetible cada hora' },
-  { name: 'Bicarbonato sódico', use: 'Bloqueantes de canales de sodio, cocaína', adult: '50–150 mEq', child: '1–3 mEq/kg' },
-  { name: 'Cloruro cálcico', use: 'Betabloqueantes, calcioantagonistas', adult: '2.000 mg (20 ml al 10 %)', child: '20 mg/kg' },
-  { name: 'Emulsión lipídica 20 %', use: 'Anestésicos locales', adult: '< 70 kg: 1,5 ml/kg. > 70 kg: 100 ml', child: '1,5 ml/kg' },
-  { name: 'Fab antidigoxina', use: 'Digoxina', adult: 'Grave y dosis desconocida: 10–20 viales', child: 'Según dosis ingerida o niveles' },
-  { name: 'Glucagón', use: 'Betabloqueantes, calcioantagonistas', adult: '2–10 mg', child: '0,05–0,15 mg/kg' },
-  { name: 'Hidroxocobalamina', use: 'Cianuro (humo de incendio)', adult: '5 g', child: '70 mg/kg' },
-  { name: 'Insulina rápida', use: 'Betabloqueantes, calcioantagonistas', adult: '1 UI/kg y 1–10 UI/kg/h', child: '1 UI/kg y 1–10 UI/kg/h' },
-  { name: 'Naloxona', use: 'Opioides', adult: '0,2–2 mg IV/IO/IM o 2–4 mg intranasal', child: '0,1 mg/kg' },
-];
